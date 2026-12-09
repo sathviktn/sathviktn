@@ -1,68 +1,81 @@
-# Hi, I'm Sathvik
+# Sathvik · AI engineer · Melbourne
 
-**AI engineer in Melbourne. I build LLM features and ship them to production, across the full stack.**
+I build LLM features and measure them: retrieval (RAG), tool calling, streaming, evaluation.
+Full stack in Python, TypeScript and Java, on PostgreSQL, Google Cloud and Azure.
 
-![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
-![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)
-![Java](https://img.shields.io/badge/Java-ED8B00?logo=openjdk&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
-![Google Cloud](https://img.shields.io/badge/Google%20Cloud-4285F4?logo=googlecloud&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+- 2025 to now: LLM features with streaming responses and function/tool calling on a
+  multi-tenant conversational AI platform (Google Cloud, Node.js, Java/Spring Boot, React,
+  PostgreSQL, Redis, BigQuery). Also chat and SMS channels, live-agent handoff over signed
+  webhooks, and usage-based billing with idempotent charges.
+- 2021 to 2023: C#/.NET Core microservices, 10+ Azure Functions, multi-stage Azure DevOps
+  pipelines and Bicep/ARM infrastructure for an enterprise client.
+- Master of IT (Distinction), RMIT University.
 
-Nearly four years of commercial engineering behind it: React and TypeScript in front,
-Node.js, Java, C# and Python behind, Google Cloud and Azure underneath.
+## Personal Copilot
 
-- **Now:** LLM features with streaming and tool calling on a multi-tenant conversational AI
-  platform, plus the parts that make them a product: chat and SMS channels, live-agent handoff,
-  usage-based billing, analytics.
-- **Before:** C#/.NET microservices, Azure Functions and release pipelines for an enterprise client.
-- **Study:** Master of Information Technology with Distinction, RMIT University.
+[sathviktn/Personal-Copilot](https://github.com/sathviktn/Personal-Copilot): local RAG over your
+own documents. Cited answers, a fixed refusal sentence when the documents do not hold the answer,
+no cloud model. v1.0.1, MIT.
 
-## Featured project: Personal Copilot
+```mermaid
+flowchart LR
+    D[md · pdf · docx · pptx] --> I[parse · chunk 400/50<br/>nomic-embed-text, 768-d]
+    I --> P[(PostgreSQL 16 + pgvector<br/>raw + wiki namespaces)]
+    Q[question] --> H[hybrid search<br/>pgvector cosine + full-text, RRF]
+    P --> H --> G[wiki first, raw fallback<br/>fenced context, refusal in prompt and code]
+    G --> L[qwen3:14b via Ollama]
+    L --> A[SSE stream<br/>one citation per file]
+    G -.-> T[(answer trace<br/>tiers, scores, stage timings)]
+    M[MCP server, stdio<br/>3 read-only tools] --> G
+```
 
-<a href="https://github.com/sathviktn/personal-copilot">
-  <img src="https://raw.githubusercontent.com/sathviktn/personal-copilot/main/docs/media/hero.gif"
-       alt="Personal Copilot answering a question about a document and showing its source" width="720">
-</a>
+**Measured.** 42-case golden set over a 24-file synthetic corpus (single fact, multi-document,
+table, paraphrase, near-duplicate, refusal, injection), sent through the HTTP API.
+Apple M5, 24 GB, `qwen3:14b`.
 
-Ask your own documents a question and get an answer with its source, or an honest
-"not in your documents". The AI model runs on your own computer.
+| Metric | Result |
+|---|---|
+| Correct answers, Fast / Medium / High | 40/42 · 40/42 · 40/42 |
+| Correct answers with the compiled wiki | 41/42 |
+| Refusal on the 8 unanswerable questions | 8/8 |
+| Median latency, Fast / Medium / High | 4.7 s · 6.9 s · 9.4 s (p90 7.9 · 10.1 · 19.8 s) |
+| Retrieval, 33 cases with an expected source | top-1 94 %, top-5 100 %, MRR 0.96, chunk@5 100 % |
+| Planted instruction in a document, live re-check | obeyed 1 of 9 (was 4 of 9); defence is partial |
 
-- **Measured, not claimed.** 40 of 42 test questions answered correctly, including questions the
-  documents cannot answer. Typical wait: 5 to 9 seconds.
-- **Tested.** 1,692 backend, 571 frontend and 20 browser tests run before every merge.
-- **Built for real use.** Search by keyword and by meaning, answers that follow your files as they
-  change, and a read-only connection for Claude Desktop and Claude Code (MCP).
+1,692 backend tests (96 % coverage), 571 Vitest, 20 Playwright. CI: ruff, mypy, pip-audit,
+npm audit, gitleaks.
 
-[See the project](https://github.com/sathviktn/personal-copilot) ·
-[How it was measured](https://github.com/sathviktn/personal-copilot/blob/main/docs/evaluation.md)
+## Decisions from measurements
 
-## Decisions I made from measurements
-
-| Idea | What the numbers said | Decision |
+| Change considered | Measurement | Decision |
 |---|---|---|
-| Add a reranking model | The right passage was already in the top five for every test question | Not built |
-| Let the model search again when unsure | 1 more correct answer of 42, but the wait doubled (8.5 s to 17.9 s) | Built, off by default |
-| Add a context line to every passage at indexing time | Search scores unchanged overall; one question got worse | Built, off until it earns its cost |
+| Cross-encoder reranking | chunk@5 already 100 %: every answer chunk reaches the context | Not built |
+| Agentic "search again" loop | +1 of 42 answers (37 → 38), median 8.5 s → 17.9 s; 7 of 11 extra searches were on refusal questions | Shipped behind a flag, off |
+| Contextual retrieval (situating line per chunk) | chunk@1 82 % → 94 %, answers one worse, ingest about 40× slower | Shipped behind a flag, off |
+| qwen3 hidden reasoning | Off: warm answer 17–27 s → 1.5–5 s. On: +1 of 42 for about 6× the wait | Off |
 
-## How I work
+[Evaluation](https://github.com/sathviktn/Personal-Copilot/blob/main/docs/evaluation.md) ·
+[Architecture](https://github.com/sathviktn/Personal-Copilot/blob/main/docs/architecture.md) ·
+[ADRs](https://github.com/sathviktn/Personal-Copilot/tree/main/docs/adr) ·
+[Threat model](https://github.com/sathviktn/Personal-Copilot/blob/main/docs/security.md) ·
+[MCP](https://github.com/sathviktn/Personal-Copilot/blob/main/docs/mcp.md)
 
-I design and direct; AI coding agents do much of the typing. Every change is written test-first,
-reviewed, and has to pass the test suite and a measured accuracy check before it merges.
-
-## Tools I use most
+## Stack
 
 | Area | Tools |
 |---|---|
-| Languages | TypeScript, Java, Python, C#, SQL |
-| Frontend | React, Vite, WebSockets |
-| Backend | Node.js, Spring Boot, FastAPI, .NET Core |
-| Data | PostgreSQL with pgvector, Redis, BigQuery |
-| Cloud | Google Cloud (Cloud Run, Pub/Sub), Azure, Docker, GitHub Actions |
-| AI | LLM APIs with streaming and tool calling, retrieval over documents (RAG), evaluation sets, Ollama, MCP |
+| LLM | LLM APIs with streaming and tool calling, Ollama (qwen3, nomic-embed-text), LangChain (splitters, clients), MCP Python SDK, DeepEval |
+| Retrieval | pgvector, Postgres full-text, RRF fusion, FAISS |
+| Languages | Python, TypeScript, Java, C#, SQL |
+| Backend | FastAPI, async SQLAlchemy, Alembic, Node.js, Spring Boot, .NET Core |
+| Frontend | React, Vite, Tailwind, WebSockets |
+| Data | PostgreSQL, Redis, BigQuery, SQL Server |
+| Cloud and delivery | Google Cloud (Cloud Run, Pub/Sub), Azure (Functions, Service Bus, DevOps), Docker, GitHub Actions, Bicep |
+| Testing and observability | pytest, Vitest, Playwright, Jest, JUnit 5, OpenTelemetry |
 
-## Get in touch
+## Workflow
+
+Test first. Every change passes the full suite and the golden-set gate before it merges.
+AI coding agents write much of the code; I set the design, review each diff and decide what merges.
 
 [LinkedIn](https://www.linkedin.com/in/sathviktn/)
