@@ -2,6 +2,15 @@
 
 **AI engineer in Melbourne. I build LLM features and ship them to production, across the full stack.**
 
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)
+![Java](https://img.shields.io/badge/Java-ED8B00?logo=openjdk&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Google Cloud](https://img.shields.io/badge/Google%20Cloud-4285F4?logo=googlecloud&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+
 Nearly four years of commercial engineering behind it: React and TypeScript in front,
 Node.js, Java, C# and Python behind, Google Cloud and Azure underneath.
 
@@ -45,7 +54,7 @@ reviewed, and has to pass the test suite and a measured accuracy check before it
 
 ## Tools I use most
 
-| | |
+| Area | Tools |
 |---|---|
 | Languages | TypeScript, Java, Python, C#, SQL |
 | Frontend | React, Vite, WebSockets |
